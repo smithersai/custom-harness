@@ -131,6 +131,15 @@ export async function loadSmithersRuntime(
       `Could not find @smthrs/engine for workflow: ${workflowPath}`
     );
   }
+  for (const file of [
+    "@smthrs/engine/src/index.js",
+    "@smthrs/driver/src/SmithersCtx.js",
+    "effect/dist/esm/index.js",
+  ]) {
+    if (!existsSync(join(nodeModulesDir, file))) {
+      throw new Error(`Missing ${file} for workflow: ${workflowPath}`);
+    }
+  }
   const [engine, driver, effect] = await Promise.all([
     import(
       pathToFileURL(

@@ -7,6 +7,9 @@ related: ["[[Smithers Orchestrator]]", "[[Alpha Plan Simplification]]"]
 sources: ["_research"]
 ---
 
+Use the CLI from `node_modules/.bin/smithers` or `.smithers/node_modules/.bin/smithers` when installed. The examples use `bunx smthrs` as a fallback. Set `INPUT_JSON` to a JSON object matching the selected workflow schema before running a graph or workflow command.
+
+
 # Smithers Integration Analysis
 
 Comprehensive research into Smithers orchestrator capabilities revealing that custom orchestration implementation is unnecessary for the alpha plan.

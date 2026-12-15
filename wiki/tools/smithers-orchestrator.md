@@ -29,7 +29,7 @@ Graph rendering via `renderFrame` returns `GraphSnapshot` objects containing run
 
 ## Package Structure
 
-Version 0.18.0 is distributed as `smthrs` on npm, with CLI binary named `smithers`. The package exports facade functions and depends on specialized packages for CLI, engine, database, graph, scheduler, server, and time-travel capabilities.
+Version 0.33.0 is distributed as `smthrs` on npm, with CLI binary named `smithers`. The package exports facade functions and depends on specialized packages for CLI, engine, database, graph, scheduler, server, and time-travel capabilities.
 
 ## Workflow Pack Convention
 

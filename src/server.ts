@@ -1647,6 +1647,13 @@ function extractWorkflowSource(
   const fence = /```(?:tsx|typescript|ts|jsx)?\s*([\s\S]*?)```/i.exec(source);
   const extracted = (fence ? fence[1] : source).trim();
   if (
+    /(?:@jsxImportSource\s+|(?:from|import)\s*(?:\(\s*)?["']|require\(\s*["'])@?smithers-orchestrator(?=[/"'\s])/.test(extracted)
+  ) {
+    throw new RequestValidationError(
+      "Use smthrs for generated workflow imports and JSX metadata"
+    );
+  }
+  if (
     !extracted.includes("createSmithers") ||
     !extracted.includes("export default")
   ) {

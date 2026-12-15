@@ -1,5 +1,8 @@
 # Alpha Smithers workflow authoring and viewer loop
 
+Use the CLI from `node_modules/.bin/smithers` or `.smithers/node_modules/.bin/smithers` when installed. The examples use `bunx smthrs` as a fallback. Set `INPUT_JSON` to a JSON object matching the selected workflow schema before running a graph or workflow command.
+
+
 ## Goal
 
 Build the smallest end-to-end dogfood loop for Smithers workflow authoring:
@@ -212,7 +215,7 @@ Confirms the workflow ID resolves to the intended file.
 
 ```bash
 cd <project>
-bunx smthrs graph .smithers/workflows/<workflow-id>.tsx --input '{}' --format json
+bunx smthrs graph .smithers/workflows/<workflow-id>.tsx --input "$INPUT_JSON" --format json
 ```
 
 Confirms Smithers can render the graph without executing tasks.
@@ -237,7 +240,7 @@ Only when safe/useful:
 
 ```bash
 cd <project>
-bunx smthrs workflow run <workflow-id> --input '{}' --detach --format json
+bunx smthrs workflow run <workflow-id> --input "$INPUT_JSON" --detach --format json
 ```
 
 The default verification is graph render. Smoke run is optional because it may spend model/API/tool resources.
@@ -716,7 +719,7 @@ Validation command to spike:
 
 ```bash
 cd <project>
-bunx smthrs workflow run <workflow-id> --input '{}' --detach --format json
+bunx smthrs workflow run <workflow-id> --input "$INPUT_JSON" --detach --format json
 ```
 
 ### Slice 9 — UI consumes project workflow APIs
@@ -805,8 +808,8 @@ From a Smithers project root:
 ```bash
 bunx smthrs workflow list --format json
 bunx smthrs workflow path <workflow-id> --format json
-bunx smthrs graph .smithers/workflows/<workflow-id>.tsx --input '{}' --format json
-bunx smthrs workflow run <workflow-id> --input '{}' --detach --format json
+bunx smthrs graph .smithers/workflows/<workflow-id>.tsx --input "$INPUT_JSON" --format json
+bunx smthrs workflow run <workflow-id> --input "$INPUT_JSON" --detach --format json
 ```
 
 Record:

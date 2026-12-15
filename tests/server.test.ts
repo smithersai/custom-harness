@@ -257,7 +257,7 @@ describe("HTTP server DB-backed Smithers run inspection API", () => {
     let closeCalls = 0;
     const handler = createHarnessServerHandler({
       rootDir: process.cwd(),
-      projectRoot: process.cwd(),
+      projectRoot: tempProjectWithCurrentWorkflowSource(),
       createSmithersRunReader: () =>
         fakeSmithersRunReader({
           runs: [
@@ -299,7 +299,7 @@ describe("HTTP server DB-backed Smithers run inspection API", () => {
     const calls: unknown[] = [];
     const handler = createHarnessServerHandler({
       rootDir: process.cwd(),
-      projectRoot: process.cwd(),
+      projectRoot: tempProjectWithCurrentWorkflowSource(),
       createSmithersRunReader: () =>
         fakeSmithersRunReader({ onListRuns: (options) => calls.push(options) }),
     });
@@ -336,7 +336,7 @@ describe("HTTP server DB-backed Smithers run inspection API", () => {
     let closeCalls = 0;
     const handler = createHarnessServerHandler({
       rootDir: process.cwd(),
-      projectRoot: process.cwd(),
+      projectRoot: tempProjectWithCurrentWorkflowSource(),
       createSmithersRunReader: () =>
         fakeSmithersRunReader({
           detail,
@@ -762,7 +762,7 @@ describe("HTTP server DB-backed Smithers run inspection API", () => {
     let closeCalls = 0;
     const handler = createHarnessServerHandler({
       rootDir: process.cwd(),
-      projectRoot: process.cwd(),
+      projectRoot: tempProjectWithCurrentWorkflowSource(),
       createSmithersRunReader: () =>
         fakeSmithersRunReader({
           detail: null,
@@ -808,7 +808,7 @@ describe("HTTP server DB-backed Smithers run inspection API", () => {
     let closeCalls = 0;
     const handler = createHarnessServerHandler({
       rootDir: process.cwd(),
-      projectRoot: process.cwd(),
+      projectRoot: tempProjectWithCurrentWorkflowSource(),
       createSmithersRunReader: () =>
         fakeSmithersRunReader({
           events,
@@ -869,7 +869,7 @@ describe("HTTP server DB-backed Smithers run inspection API", () => {
     } as Partial<SmithersRunEventsResult>);
     const handler = createHarnessServerHandler({
       rootDir: process.cwd(),
-      projectRoot: process.cwd(),
+      projectRoot: tempProjectWithCurrentWorkflowSource(),
       createSmithersRunReader: () => fakeSmithersRunReader({ events }),
     });
 
@@ -887,7 +887,7 @@ describe("HTTP server DB-backed Smithers run inspection API", () => {
     const calls: unknown[] = [];
     const handler = createHarnessServerHandler({
       rootDir: process.cwd(),
-      projectRoot: process.cwd(),
+      projectRoot: tempProjectWithCurrentWorkflowSource(),
       createSmithersRunReader: () =>
         fakeSmithersRunReader({
           onGetRunDetail: (_runId, options) => calls.push(options),
@@ -941,7 +941,7 @@ describe("HTTP server DB-backed Smithers run inspection API", () => {
     });
     const handler = createHarnessServerHandler({
       rootDir: process.cwd(),
-      projectRoot: process.cwd(),
+      projectRoot: tempProjectWithCurrentWorkflowSource(),
       createSmithersRunReader: () =>
         fakeSmithersRunReader({
           runs: [readerList],
@@ -987,6 +987,37 @@ describe("HTTP server DB-backed Smithers run inspection API", () => {
     expect(promptSource).toContain("session/resume flags");
     expect(promptSource).toContain("same role/config + explicit prior outputs/context");
   });
+
+  for (const legacy of [
+    "/** @jsxImportSource smithers-orchestrator */",
+    'import { createSmithers } from "smithers-orchestrator";',
+    'import { Task } from "@smithers-orchestrator/engine";',
+  ]) {
+    it(`rejects legacy metadata before writing a workflow: ${legacy}`, async () => {
+      const projectRoot = tempProjectWithCurrentWorkflowSource();
+      const handler = createHarnessServerHandler({
+        rootDir: process.cwd(),
+        projectRoot,
+        authorWorkflowSource: async () => ({
+          model: "fake-author",
+          source: `${legacy}\nexport default createSmithers({});`,
+        }),
+      });
+      const response = await handler(
+        new Request("http://localhost/api/workflows/create-from-prompt", {
+          method: "POST",
+          body: JSON.stringify({
+            prompt: "Review a pull request",
+            workflowId: "legacy-import",
+            displayName: "Legacy Import",
+          }),
+        })
+      );
+      const result = (await response.json()) as { error: string };
+      expect(result.error).toContain("Use smthrs");
+      expect(existsSync(join(projectRoot, ".smithers", "workflows", "legacy-import.tsx"))).toBe(false);
+    });
+  }
 
   it("creates generated Workflow Source from a prompt and records failed render verification", async () => {
     const projectRoot = tempProjectWithCurrentWorkflowSource();
@@ -1087,7 +1118,7 @@ export default smithers((ctx) => (<Workflow name=${JSON.stringify(workflowId)}><
     let closeCalls = 0;
     const handler = createHarnessServerHandler({
       rootDir: process.cwd(),
-      projectRoot: process.cwd(),
+      projectRoot: tempProjectWithCurrentWorkflowSource(),
       createSmithersRunReader: () => ({
         async listRuns() {
           throw new Error("reader exploded");
